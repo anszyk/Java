@@ -41,12 +41,22 @@ public class ConsoleApp {
     public static int enemyValueMax = 18;
     public static int countEnemies;
 
+    //---Description Items
+    public static char healing = 'H';
+    public static char sword = 'S';
+    public static int healBuff;
+    public static int swordDamage;
+    public static int healingValueMin = 10;
+    public static int healingValueMax = 40;
+    public static int countItems;
+
     public static void main(String[] args) {
         levelPlayer++;
         while (levelPlayer <= 2) {
             createLocation();
             createPlayer(isRandomStartPointPlayer);
             createEnemy();
+            createItems();
             printLocation();
 
             while (true) {
@@ -143,6 +153,31 @@ public class ConsoleApp {
         System.out.println("Enemies has spawn. Count is " + countEnemies);
     }
 
+    public static void createItems() {
+        countItems = (locWidth + locHeight) / 6;
+        int xPosItems;
+        int yPosItems;
+
+        for (int i = 0; i < countItems; i++) {
+                do {
+                    xPosItems = random.nextInt(locWidth); //[0; locWidth)
+                    yPosItems = random.nextInt(locHeight); //[0; locHeight)
+                } while (!isEmptyRoom(xPosItems, yPosItems));
+
+                char items;
+                if (myRandomValueInt(0,1) == 0) {
+                    items = sword;
+                } else items = healing;
+
+                if (levelPlayer == 1) {
+                        location[yPosItems][xPosItems] = items;
+                } else {
+                        invisibleLocation[yPosItems][xPosItems] = items;
+                }
+        }
+        System.out.println("Items has spawn. Count items is " + countItems);
+    }
+
     public static void directionPlayer() {
 
         int currentX = xPosPlayer;
@@ -188,7 +223,7 @@ public class ConsoleApp {
                 strEnemy = myRandomValueInt(enemyValueMin, enemyValueMax);
                 System.out.println("ENEMY HP=" + healthEnemy + ", STR=" + strEnemy);
                 while (healthPlayer > 0 && healthEnemy > 0) {
-                    System.out.print("=====> START FIGHT <=====");
+                    System.out.println("=====> START FIGHT <=====");
                     System.out.print("Enter fight action: " + fightPlayer + " >>> ");
                     action = scanner.nextInt();
 
@@ -203,6 +238,17 @@ public class ConsoleApp {
                 }
                 countEnemies--;
                 System.out.println("Count enemies is " + countEnemies);
+            } else if (currentLocation[nextY][nextX] == healing) {
+                healBuff = myRandomValueInt(healingValueMin, healingValueMax);
+                healthPlayer += healBuff;
+                if (healthPlayer > 100) {
+                    healthPlayer = 100;
+                }
+                System.out.println("Health player up to " + healBuff + ". Health player = " + healthPlayer);
+            } else if (currentLocation[nextY][nextX] == sword) {
+                swordDamage = strPlayer += 5;
+                strPlayer += swordDamage;
+                System.out.println("Strength player up to " + swordDamage + ". Strength player = " + strPlayer);
             }
             currentLocation[lastY][lastX] = readyRoom;
             currentLocation[nextY][nextX] = player;
@@ -262,11 +308,11 @@ public class ConsoleApp {
         for (int y = 0; y < locHeight; y++) {
             for (int x = 0; x < locWidth; x++) {
                 if (levelPlayer == 1){
-                if (location[y][x] == emptyRoom || location[y][x] == enemy) {
+                if (location[y][x] == emptyRoom || location[y][x] == enemy || location[y][x] == healing || location[y][x] == sword) {
                     return false;
                     }
                 } else {
-                    if (invisibleLocation[y][x] == emptyRoom || invisibleLocation[y][x] == enemy) {
+                    if (invisibleLocation[y][x] == emptyRoom || invisibleLocation[y][x] == enemy || invisibleLocation[y][x] == healing || invisibleLocation[y][x] == sword) {
                         return false;
                     }
                 }
